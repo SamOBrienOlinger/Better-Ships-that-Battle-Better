@@ -1,0 +1,13 @@
+<p class="queen-period">{{ queen.historical_period }}</p>
+<p class="queen-region">{{ queen.region }}</p>
+<p class="queen-story">{{ queen.description }}</p>
+{% if queen.sources %}
+    <details class="queen-sources">
+        <summary>Sources<span class="visually-hidden"> for {{ queen.name }}</span></summary>
+        <ul>
+            {% for title, url in queen.sources %}
+                <li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ title }}&nbsp;<span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+            {% endfor %}
+        </ul>
+    </details>
+{% endif %}

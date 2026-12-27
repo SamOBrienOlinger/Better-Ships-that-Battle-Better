@@ -1,0 +1,5 @@
+{% if queen.image_url %}
+    <img class="queen-avatar" src="{{ queen.image_url }}" alt="">
+{% else %}
+    <span class="queen-avatar" aria-hidden="true">{{ queen.initials }}</span>
+{% endif %}

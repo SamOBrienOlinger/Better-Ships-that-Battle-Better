@@ -2,17 +2,30 @@ from typing import TYPE_CHECKING
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
+from .history_v1 import PROFILES
 if TYPE_CHECKING:
     from django.db.models.manager import RelatedManager
     from django.db.models.query import QuerySet
 class PirateQueen(models.Model):
-    """Historical Pirate Queens for user avatars"""
+    """Historical figures and legends available as player avatars."""
     name = models.CharField(max_length=100)
     description = models.TextField()
     historical_period = models.CharField(max_length=100)
     region = models.CharField(max_length=100)
-    image_url = models.URLField()
+    image_url = models.URLField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def sources(self):
+        return PROFILES.get(self.name, {}).get("sources", ())
+
+    @property
+    def initials(self):
+        parts = self.name.partition(" (")[0].split()
+        if len(parts) < 2:
+            return self.name[:1].upper()
+        return (parts[0][0] + parts[-1][0]).upper()
+
     def __str__(self) -> str:
         return f"{self.name} ({self.historical_period})"
     class Meta:

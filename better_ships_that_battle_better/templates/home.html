@@ -12,9 +12,7 @@
             </h2>
             {% if profile and profile.chosen_pirate_queen %}
                 <div style="margin: 20px 0;">
-                    <img src="{{ profile.chosen_pirate_queen.image_url }}" alt="{{ profile.chosen_pirate_queen.name }}"
-                         style="width: 120px; height: 120px; object-fit: cover; border: 2px solid #0048ff45; border-radius: 50%;"
-                         onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyMCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSIjMDAyMjAwIi8+Cjx0ZXh0IHg9IjYwIiB5PSI2NSIgZm9udC1mYW1pbHk9IkNvdXJpZXIgTmV3IiBmb250LXNpemU9IjE0IiBmaWxsPSIjMDBmZjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5QaXJhdGU8L3RleHQ+CjwvZXZnPg=='">
+                    {% include 'pirates/queen_avatar.html' with queen=profile.chosen_pirate_queen %}
                     <p style="color: whitesmoke; margin-top: 10px;">Following in the wake of {{ profile.chosen_pirate_queen.name }}</p>
                 </div>
             {% endif %}
@@ -94,7 +92,7 @@
                 <div>
                     <h4 style="color: whitesmoke;">🏴‍☠️ Pirate Profiles</h4>
                     <ul style="color: whitesmoke; font-size: 14px;">
-                        <li>Choose historical Pirate Queens</li>
+                        <li>Explore sea captains, rulers and pirate legends</li>
                         <li>Create your legend</li>
                         <li>Customize difficulty settings</li>
                         <li>Personal battle biography</li>

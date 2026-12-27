@@ -1,0 +1,24 @@
+<fieldset class="queen-choices">
+    <legend>Choose your Pirate Queen avatar</legend>
+    <p>These stories include historical figures and a legend. The dates mark events or the setting of a story.</p>
+    {% with field=form.chosen_pirate_queen %}
+        {{ field.errors }}
+        <label class="queen-none">
+            <input type="radio" name="{{ field.html_name }}" value="" {% if not field.value %}checked{% endif %}>
+            No avatar
+        </label>
+        <div class="pirate-queen-grid">
+            {% for queen in pirate_queens %}
+                <div class="pirate-queen-option">
+                    <label class="queen-choice">
+                        <input type="radio" name="{{ field.html_name }}" value="{{ queen.pk }}"
+                               {% if queen.pk|stringformat:"s" == field.value|stringformat:"s" %}checked{% endif %}>
+                        {% include 'pirates/queen_avatar.html' %}
+                        <strong>{{ queen.name }}</strong>
+                    </label>
+                    {% include 'pirates/queen_biography.html' %}
+                </div>
+            {% endfor %}
+        </div>
+    {% endwith %}
+</fieldset>

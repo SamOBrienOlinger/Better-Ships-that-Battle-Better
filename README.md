@@ -8,7 +8,7 @@ A pirate-themed Django naval-combat project with player accounts and game-histor
 
 ## What you can explore
 
-- Player registration and pirate profiles.
+- Player registration and [eight profiles from history and legend](docs/pirate-queens.md).
 - Naval-combat views and game-state models.
 - Battle statistics and dashboard templates.
 
@@ -65,9 +65,17 @@ Use a disposable development database for migrations and tests. Keep service cre
 | [better_ships_that_battle_better/better_ships_that_battle_better/settings.py](better_ships_that_battle_better/better_ships_that_battle_better/settings.py) | Django configuration |
 | [assets/](assets/) | Project styles, scripts, data and imagery |
 
+## Pirate Queens
+
+[Read the biographies and their sources](docs/pirate-queens.md). Players can also open the sources on the profile form and dashboard.
+
+Run `python manage.py migrate` to apply the profile review to a new or existing database. Migration 0003 updates the eight built-in entries by name, including the former “Zheng Yi Sao (Shi Xianggu)” label. It preserves player selections, game records and custom artwork. Unverified default image links give way to initials. Rolling back leaves the revised text in place.
+
+To restore missing entries or refresh the managed text later, run `python manage.py populate_pirate_queens`. This replaces descriptions, periods and regions for the built-in names. Other profiles are left alone. Keep [the first edition](better_ships_that_battle_better/pirates/history_v1.py) stable for existing migrations. Future revisions should use a new edition and migration.
+
 ## Checks and review
 
-From the directory containing `manage.py`, run `python manage.py check` and `python manage.py test` after configuring an isolated development database. Inspect the test modules: scaffold `tests.py` files may contain no actual tests.
+From the directory containing `manage.py`, run `python manage.py check` and `python manage.py test --top-level-directory .` against an isolated development database. The explicit discovery root distinguishes the two directories that share the project name.
 
 Supporting notes: [USERNAME_VALIDATION_GUIDE.md](USERNAME_VALIDATION_GUIDE.md).
 

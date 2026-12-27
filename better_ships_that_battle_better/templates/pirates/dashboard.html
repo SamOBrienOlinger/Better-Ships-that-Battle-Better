@@ -10,11 +10,11 @@
             {% if profile %}
                 <div class="text-center">
                     {% if profile.chosen_pirate_queen %}
-                        <img src="{{ profile.chosen_pirate_queen.image_url }}" alt="{{ profile.chosen_pirate_queen.name }}"
-                             class="avatar-lg mb-15"
-                             onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyMCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSIjMDAyMjAwIi8+Cjx0ZXh0IHg9IjYwIiB5PSI2NSIgZm9udC1mYW1pbHk9IkNvdXJpZXIgTmV3IiBmb250LXNpemU9IjE0IiBmaWxsPSIjMDBmZjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5QaXJhdGU8L3RleHQ+CjwvZXZnPg=='">
-                        <h4>{{ profile.chosen_pirate_queen.name }}</h4>
-                        <p class="small muted">{{ profile.chosen_pirate_queen.historical_period }}</p>
+                        {% with queen=profile.chosen_pirate_queen %}
+                            {% include 'pirates/queen_avatar.html' %}
+                            <h4>{{ queen.name }}</h4>
+                            {% include 'pirates/queen_biography.html' %}
+                        {% endwith %}
                     {% endif %}
                     <h3 class="text-accent">{{ profile.pirate_name }}</h3>
                     <p class="muted">Captain {{ user.username }}</p>
