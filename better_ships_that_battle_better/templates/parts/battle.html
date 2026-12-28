@@ -7,8 +7,12 @@
         {% if captain and not preview %}{% csrf_token %}{% endif %}
         <section class="sea-panel">
             <div class="readout"><span><strong id="shots">{{ shot_limit }}</strong> shots left</span><span><strong id="sunk">0 / 5</strong> sunk</span></div>
-            <div class="board" aria-label="Battle chart" role="group"></div>
-            <div class="key"><span><b class="hit"></b>Hit</span><span><b class="miss"></b>Miss</span><span><b class="down"></b>Sunk</span></div>
+            <div class="board" aria-label="Battle chart" role="group">
+                <div class="waters">
+                    <canvas width="1024" height="1024" aria-hidden="true"></canvas>
+                </div>
+            </div>
+            <div class="key"><span><b class="target"></b>Exposed</span><span><b class="hit"></b>Hit</span><span><b class="miss"></b>Miss</span><span><b class="down"></b>Sunk</span></div>
         </section>
         <aside class="orders">
             <div class="command">

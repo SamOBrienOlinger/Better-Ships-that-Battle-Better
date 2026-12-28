@@ -31,6 +31,9 @@
     const guide = $('#guide');
     const reader = $('#reader');
     const readArea = $('#reading');
+    const viewer = $('#viewer');
+    const print = $('.full-print',viewer);
+    viewer.addEventListener('close',()=>print.replaceChildren());
     let index = 0;
     function readStory(n) {
         index = (n + stories.length) % stories.length;
@@ -70,6 +73,14 @@
             if (game.status !== 'playing') newGame(level.value);
         }
         if ('close' in data) target.closest('dialog').close();
+        if ('enlarge' in data) {
+            const image = $('img', target).cloneNode();
+            image.loading = 'eager';
+            const caption = $('figcaption',target.closest('figure')).cloneNode(true);
+            print.replaceChildren(image,caption);
+            viewer.showModal();
+            viewer.scrollTop = 0;
+        }
         if ('bio' in data) readStory(stories.indexOf(activeStory(data.bio)));
         if ('step' in data) readStory(index + Number(data.step));
         if ('choose' in data) choose(data.choose);
@@ -80,6 +91,7 @@
         }
     });
     reader.addEventListener('keydown', e => {
+        if (viewer.open) return;
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') readStory(index + (e.key === 'ArrowLeft' ? -1 : 1));
     });
     reader.addEventListener('close', () => readArea.replaceChildren());
@@ -95,6 +107,8 @@
         if (bio) {
             panel.append(node('h3', $('h2',bio).textContent));
             for (const part of all('.period,.story,.sources',bio)) panel.append(part.cloneNode(true));
+            const plate = $('.archive',bio);
+            if (plate) panel.append(plate.cloneNode(true));
         }
     }
     function fillProfile() {
@@ -137,6 +151,7 @@
     function navigate() {
         for (const dialog of all('dialog[open]')) dialog.close();
         const page = currentPage();
+        if (preview && page !== 'battle') clearReport();
         for (const view of all('[data-view]')) view.hidden = view.dataset.view !== page;
         for (const a of all('[data-tab]')) {
             if (preview ? a.dataset.tab === page : location.pathname === a.pathname) {
@@ -159,6 +174,12 @@
     let pendingLevel = null;
     let cells = [];
     let last = -1;
+    let chart;
+    let reportTimer;
+    function clearReport() {
+        clearTimeout(reportTimer);
+        reportTimer = null;
+    }
     function refreshActions() {
         const underway = game?.status === 'playing' && game.shotsFired;
         for (const el of all('[data-start]')) el.textContent = underway ? 'Resume battle' : 'Start battle';
@@ -189,6 +210,8 @@
     }
     function drawGrid() {
         const board = $('.board');
+        const waters = $('.waters', board);
+        chart = new window.BattleChart($('canvas', waters));
         board.append(node('span',''));
         for (let col=0;col<8;col++) board.append(node('span',col+1));
         for (let row=0;row<8;row++) {
@@ -210,20 +233,25 @@
                     cells[row*8+col+d]?.focus();
                 });
                 cells.push(b);
-                board.append(b);
+                waters.append(b);
             }
         }
     }
-    function paint() {
+    function paint(shot) {
         const done = game.status !== 'playing';
         cells.forEach((b,i) => {
             const square = game.grid[Math.floor(i/8)][i%8];
             const ship = game.ships[square.shipId];
-            const mark = square.hit ? (ship ? (ship.sunk ? 'down':'hit'):'miss') : (done && ship ? 'reveal':'');
+            const exposed = ship && (done || ship.hits > 0);
+            let mark = exposed ? 'target' : '';
+            if (square.hit) mark = ship ? (ship.sunk ? 'down' : 'hit') : 'miss';
             b.className = mark + (i===last ? ' last':'');
-            b.setAttribute('aria-label',b.dataset.coord + ' ' + ({down:'sunk',reveal:'unhit ship'}[mark] || mark || 'fire'));
+            const state = {
+                down: 'sunk', hit: 'hit', miss: 'miss',
+                target: done ? 'unhit' : 'exposed, fire'
+            }[mark] || (done ? 'open water' : 'fire');
+            b.setAttribute('aria-label', [b.dataset.coord, exposed ? ship.name : '', state].filter(Boolean).join(' '));
             if (done || square.hit) b.setAttribute('aria-disabled','true'); else b.removeAttribute('aria-disabled');
-            b.innerHTML = mark === 'reveal' ? '<svg class="icon"><use href="#ship"/></svg>':'';
         });
         $('#shots').textContent = game.shotsRemaining;
         $('#sunk').textContent = game.shipsSunk + ' / 5';
@@ -234,20 +262,24 @@
             item.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#vessel-' + ship.id + '"/></svg>';
             item.append(ship.name);
             if (ship.sunk) item.className = 'sunk';
+            else if (ship.hits) item.className = 'damaged';
             const bar = node('span');
             bar.setAttribute('role','img');
             bar.setAttribute('aria-label',ship.hits + ' of ' + ship.cells.length + ' hit');
-            ship.cells.forEach((_,i) => {
+            ship.cells.forEach(({row,col}) => {
                 const part=node('i');
-                if (i<ship.hits) part.className='struck';
+                if (game.grid[row][col].hit) part.className='struck';
                 bar.append(part);
             });
             item.append(bar);
             fleet.append(item);
         }
         refreshActions();
+        return chart.update(game,last,shot);
     }
     function newGame(difficulty) {
+        clearReport();
+        chart.reset();
         level.value = difficulty;
         game = new window.NavalBattle(limits[difficulty]);
         last = -1;
@@ -260,21 +292,27 @@
         const outcome = game.fireShot(row,col);
         if (!outcome) return;
         last = row*8+col;
-        const status = outcome.sunk ? game.ships[outcome.shipId].name+' sunk!' : outcome.hit ? 'Direct hit!' : 'Open water.';
+        const ship = game.ships[outcome.shipId];
+        const status = outcome.sunk ? ship.name+' sunk!' : ship
+            ? ship.name+' hit · '+(ship.cells.length-ship.hits)+' to sink' : 'Open water.';
         $('#report').textContent = cells[last].dataset.coord + ' · ' + status;
         store(voyageKey,game.status === 'playing' ? game : null);
-        paint();
+        const animationTime = paint(outcome);
         if (game.status !== 'playing') {
             const won = game.status === 'won';
             const seconds = Math.max(0,Math.floor((Date.now()-game.gameStartTime)/1000));
             const title = won ? 'Victory!' : 'Out of shots';
-            $('#report').textContent = $('#result').textContent = title;
+            $('#result').textContent = title;
             $('#summary').textContent = 'You sank '+game.shipsSunk+' of 5 ships with '+game.shotsFired+' shots.';
-            $('#outcome').showModal();
             record(won,seconds);
+            reportTimer = setTimeout(() => {
+                $('#report').textContent = title;
+                if (!guide.open) $('#outcome').showModal();
+            },animationTime);
         }
     }
     async function record(won,seconds) {
+        const finishedGame = game;
         if (preview) {
             profile.results.unshift({won,seconds,fired:game.shotsFired,sunk:game.shipsSunk,level:level.value,date:Date.now()});
             store(storageKey,profile);
@@ -286,8 +324,10 @@
                     body:JSON.stringify({result:won?'win':'loss', shots_fired:game.shotsFired,
                         ships_sunk:game.shipsSunk,duration_seconds:seconds,difficulty:level.value})});
                 if (!response.ok || !(await response.json()).success) throw new Error();
-                $('#save-message').textContent = 'Saved to your logbook.';
-            } catch { $('#save-message').textContent = 'Unable to save this result to your logbook.'; }
+                if (game===finishedGame) $('#save-message').textContent = 'Saved to your logbook.';
+            } catch {
+                if (game===finishedGame) $('#save-message').textContent = 'Unable to save this result to your logbook.';
+            }
         }
     }
     if (arena) {

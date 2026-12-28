@@ -83,3 +83,17 @@ No known record from the time confirms that Jacquotte Delahaye existed. In the l
 Piracy historian Benerson Little identifies Delahaye as a fictional character. BookBrowse describes the familiar story and the lack of contemporary records. The seventeenth century is the setting of that story.
 
 [Benerson Little on buccaneers](https://benersonlittle.com/2017/01/01/of-buccaneer-christmas-dog-as-dinner-cigar-smoking-women/) · [BookBrowse on the legend](https://www.bookbrowse.com/mag/btb/index.cfm/book_number/4837/the-ballad-of-jacquotte-delahaye)
+
+## Images in the biographies
+
+Select an image to enlarge it. These items show how artists pictured the women or record a place or event in their stories. A drawing can date from someone’s lifetime without preserving a reliable likeness. The gallery and captain icons use separate, modern illustrations.
+
+| Biography | Image and provenance |
+| --- | --- |
+| Anne Bonny and Mary Read | [Bonny](https://commons.wikimedia.org/wiki/File:Ann_Bonny,_Cole_1724.jpg) and [Read](https://commons.wikimedia.org/wiki/File:Mary_Read,_Cole_1724.jpg) appear in separate details from [Benjamin Cole’s 1724 engraving](https://commons.wikimedia.org/wiki/File:General_History_of_the_Pyrates_-_Ann_Bonny_and_Mary_Read.jpg) for *A General History of the Pyrates*. |
+| Grace O’Malley | The [meeting with Elizabeth I](https://commons.wikimedia.org/wiki/File:The_meeting_of_Grace_O%27Malley_and_Queen_Elizabeth_I.jpg) as imagined in *Anthologia Hibernica*, vol. II, in the 1790s. |
+| Jeanne de Clisson | [René Vincent’s illustration](https://commons.wikimedia.org/wiki/File:Jeanne_de_belleville_la_lionne_de_clisson_rene_vincent_1910.png) from Pierre Maël’s 1910 novel *La Lionne de Clisson*, digitised by the Bibliothèque nationale de France. |
+| Zheng Yi Sao | Detail from [*Pacifying the South China Sea*](https://www.hkmaritimemuseum.org/post/pacifying-the-south-china-sea), c. 1810, Hong Kong Maritime Museum, HKMM2004.0102.0001. [View the longer scene](https://artsandculture.google.com/story/-gVhnZ9DtOYuLw). |
+| Rachel Wall | [Boston broadside](https://www.nps.gov/people/rachel-wall.htm) of 1789 from the American Antiquarian Society. The woodcut shows an execution. [Full sheet](https://commons.wikimedia.org/wiki/File:Life,_last_words_and_dying_confession,_of_Rachel_Wall,_who,_with_William_Smith_and_William_Dunogan,_were_executed_at_Boston,_on_Thursday,_October_8,_1789,_for_high-way_robbery.jpg). |
+| Sayyida al Hurra | [Sixteenth-century fresco](https://www.iaph.es/export/sites/default/sites/proyectorimar/documentos/JLBarcelo_Memorias_Compartidas.pdf#page=3) of the [1565 blockade](https://archivozavala.org/sites/default/files/2019-04/Adenda2012.pdf#page=8) in the Palace of the Marqués de Santa Cruz, reproduced by José Luis Gómez Barceló of the Archivo General de Ceuta. |
+| Jacquotte Delahaye | [François Blondel’s 1667 chart of Tortuga](https://commons.wikimedia.org/wiki/File:L%27Isle_de_La_Tortue_-_F._Blondel_-_btv1b53103354h.jpg), Bibliothèque nationale de France. The chart illustrates the setting of the legend. |

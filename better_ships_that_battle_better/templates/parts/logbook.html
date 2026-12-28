@@ -6,7 +6,11 @@
         <h2 data-captain>{{ captain.pirate_name }}</h2>
         <p data-player-bio>{{ captain.bio }}</p>
         <div id="selected-story">
-        {% if active_queen %}<h3>{{ active_queen.name }}</h3>{% include 'pirates/queen_biography.html' with queen=active_queen %}{% endif %}
+        {% if active_queen %}<h3>{{ active_queen.name }}</h3>{% include 'pirates/queen_biography.html' with queen=active_queen %}
+            {% if active_queen.archive_image %}
+                {% include 'pirates/archive_figure.html' with queen=active_queen item=active_queen.archive_image %}
+            {% endif %}
+        {% endif %}
         </div>
     </article>
     <div class="ledger">

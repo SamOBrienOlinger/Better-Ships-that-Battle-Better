@@ -9,6 +9,7 @@
 <link rel="preload" href="{% static 'fonts/cinzel-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 <script defer src="{% static 'js/battle.js' %}"></script>
+<script defer src="{% static 'js/sea.js' %}"></script>
 <script defer src="{% static 'js/deck.js' %}"></script>
 </head>
 <body data-mode="{% if preview %}preview{% elif captain %}member{% else %}guest{% endif %}" data-player="{{ user.pk|default:'guest' }}" data-level="{{ difficulty }}" data-limit="{{ shot_limit }}" data-queen="{{ active_queen.pk|default:'' }}">

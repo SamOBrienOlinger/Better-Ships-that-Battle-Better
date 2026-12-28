@@ -14,7 +14,7 @@ A pirate-themed Django naval-combat project with player accounts and game-histor
 
 ### Playing a battle
 
-Choose **Start battle** to play as a guest. Tap or click any unmarked square to fire. With a keyboard, Tab to the chart, move with the arrow keys and press Enter or Space. A cross marks a hit, a dot marks a miss and gold diamonds mark a sunken ship.
+Choose **Start battle** to play as a guest. Tap or click any unmarked square to fire. With a keyboard, Tab to the chart, move with the arrow keys and press Enter or Space. The first hit reveals a ship. Aim at the gold outlines on its hull. Flames and crosses mark damage. A splash and a pale dot show a miss. When the last section is hit, the ship sinks bow first, leaving a faint wreck marked by gold diamonds. The chart skips the animation when the device requests reduced motion.
 
 The ships occupy 17 squares in total. Easy allows 48 shots, Normal 40 and Hard 32. Changing the difficulty during a battle asks for confirmation before replacing the board. The browser stores unfinished games separately for guests and each signed-in player. The game sends completed results to a player’s logbook when they have a profile. These are self-reported scores for casual play.
 
@@ -85,7 +85,7 @@ To restore missing entries or refresh the managed text later, run `python manage
 
 From the directory containing `manage.py`, run `python manage.py check` and `python manage.py test --top-level-directory .` against an isolated development database. The explicit discovery root distinguishes the two directories that share the project name.
 
-From the repository root, run `node --test tests/battle.test.cjs` with Node.js 18 or later to check placement, scoring, end conditions and restored games.
+From the repository root, run `node --test tests/battle.test.cjs tests/sea.test.cjs` with Node.js 18 or later to check placement, scoring, end conditions and restored games.
 
 See [the username validation guide](USERNAME_VALIDATION_GUIDE.md).
 
@@ -97,7 +97,7 @@ Hosting entry points are recorded in [Procfile](Procfile). Configure the runtime
 
 ## Credits and reuse
 
-The home page frames the tavern scene from the [original poster](assets/images/landingpage_draft1.1.png) using CSS. The ocean backdrop and eight portraits are AI-generated illustrations. The portraits are artistic interpretations and should not be used as evidence of anyone’s appearance. The local [Cinzel](assets/fonts/cinzel-OFL.txt) and [DM Sans](assets/fonts/dm-sans-OFL.txt) fonts include their SIL Open Font Licences.
+The home page frames the tavern scene from the [original poster](assets/images/landingpage_draft1.1.png) using CSS. The ocean backdrop, chart water and eight gallery portraits are AI-generated illustrations. The biographies instead show [historical illustrations and documents](docs/pirate-queens.md#images-in-the-biographies). The portraits are artistic interpretations and should not be used as evidence of anyone’s appearance. The local [Cinzel](assets/fonts/cinzel-OFL.txt) and [DM Sans](assets/fonts/dm-sans-OFL.txt) fonts include their SIL Open Font Licences.
 
 Design decisions, original feature notes, historical testing evidence and detailed acknowledgements remain available in the preserved project record:
 

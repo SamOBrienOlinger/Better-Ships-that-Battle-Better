@@ -234,3 +234,43 @@ class NavigationTests(TestCase):
         history = self.client.get(reverse("game_history"))
         for text in ("Victory", "Easy", "41 shots", "5/5 sunk", "86 s"):
             self.assertContains(history, text)
+
+
+@override_settings(STATICFILES_STORAGE="django.contrib.staticfiles.storage.StaticFilesStorage")
+class HistoricalImageTests(TestCase):
+    def test_archive_has_one_local_image_and_source_per_biography(self):
+        from django.contrib.staticfiles.finders import find
+        from django.templatetags.static import static
+        from .archive import ARCHIVE
+
+        self.assertEqual(set(ARCHIVE), set(PROFILES))
+        response = self.client.get(reverse("queens"))
+        self.assertContains(response, 'data-enlarge', count=8)
+        for queen in PirateQueen.objects.all():
+            item = queen.archive_image
+            with self.subTest(name=queen.name):
+                self.assertTrue(find(item.file))
+                self.assertContains(response, static(item.file))
+                self.assertContains(response, escape(item.caption))
+                self.assertContains(response, escape(item.alt))
+                self.assertContains(response, escape(item.url))
+                self.assertTrue(item.url.startswith("https://"))
+
+    def test_logbook_retains_avatar_and_separate_historical_image(self):
+        captain = User.objects.create_user("reader")
+        self.client.force_login(captain)
+        queen = PirateQueen.objects.get(name="Rachel Wall")
+        queen.image_url = "https://example.org/captain.jpg"
+        queen.save()
+        UserProfile.objects.create(user=captain, pirate_name="May", chosen_pirate_queen=queen)
+        page = self.client.get(reverse("dashboard"))
+        self.assertContains(page, queen.image_url)
+        self.assertContains(page, queen.archive_image.file, count=2)
+        self.assertContains(page, "Boston broadside")
+
+    def test_chart_includes_keyboard_instructions_and_visual_layer(self):
+        response = self.client.get(reverse("game"))
+        self.assertContains(response, 'js/sea.js')
+        self.assertContains(response, '<canvas', count=1)
+        self.assertContains(response, 'Your first hit reveals the entire ship')
+        self.assertContains(response, 'arrow keys')

@@ -3,6 +3,7 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
 from .history_v1 import PROFILES
+from .archive import ARCHIVE
 
 SHOT_LIMITS = {"easy": 48, "normal": 40, "hard": 32}
 
@@ -17,6 +18,10 @@ class PirateQueen(models.Model):
     region = models.CharField(max_length=100)
     image_url = models.URLField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def archive_image(self):
+        return ARCHIVE.get(self.name)
 
     @property
     def sources(self):
