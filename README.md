@@ -1,5 +1,7 @@
 # Better Ships That Battle Better
 
+**Live website:** https://pirate-queens-sea-battles-a92eba2c9a74.herokuapp.com/
+
 A pirate-themed Django naval-combat project with player accounts and game-history features.
 
 **Python · Django**
