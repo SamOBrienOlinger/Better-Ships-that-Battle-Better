@@ -91,3 +91,146 @@ class ProfilePageTests(TestCase):
         response = self.client.post(reverse("profile_edit"), data, follow=True)
         self.assertRedirects(response, reverse("dashboard"))
         self.assertIsNone(UserProfile.objects.get(user=self.user).chosen_pirate_queen)
+
+
+class BattleResultTests(TestCase):
+    def setUp(self):
+        self.player = UserProfile.objects.create(
+            user=User.objects.create_user("test-captain"),
+            pirate_name="Captain May", preferred_difficulty="normal",
+        )
+        self.client.force_login(self.player.user)
+        self.url = reverse("save_game_result")
+        self.victory = {
+            "result": "win", "shots_fired": 17, "ships_sunk": 5, "duration_seconds": 0,
+        }
+
+    def test_round_difficulty_overrides_preference_only_for_that_game(self):
+        for level, limit in (("easy", 48), ("normal", 40), ("hard", 32)):
+            with self.subTest(difficulty=level):
+                payload = {
+                    "difficulty": level, "result": "loss", "shots_fired": limit,
+                    "ships_sunk": 2, "duration_seconds": 71,
+                }
+                response = self.client.post(self.url, payload, content_type="application/json")
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.json()["success"])
+                game = Game.objects.get(player=self.player, difficulty=level)
+                for field, value in payload.items():
+                    self.assertEqual(getattr(game, field), value)
+        self.player.refresh_from_db()
+        self.assertEqual(self.player.preferred_difficulty, "normal")
+        self.assertEqual(Game.objects.count(), 3)
+
+    def test_missing_difficulty_uses_profile_and_keeps_zero_duration(self):
+        self.player.preferred_difficulty = "hard"
+        self.player.save()
+        response = self.client.post(self.url, self.victory, content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        saved = Game.objects.get()
+        self.assertEqual(saved.difficulty, "hard")
+        for field, value in self.victory.items():
+            self.assertEqual(getattr(saved, field), value)
+
+    def test_rejects_invalid_payloads_without_storing_results(self):
+        invalid = [
+            {"difficulty": "expert"}, {"difficulty": []}, {"difficulty": None},
+            {"result": "draw"}, {"shots_fired": 16}, {"shots_fired": "20"},
+            {"difficulty": "hard", "shots_fired": 33},
+            {"ships_sunk": -1}, {"ships_sunk": 6}, {"ships_sunk": 4},
+            {"result": "loss", "shots_fired": 40}, {"result": "loss", "ships_sunk": 2},
+            {"duration_seconds": -1}, {"duration_seconds": True},
+            {"duration_seconds": 1.5}, {"duration_seconds": 2**31},
+        ]
+        for payload in ["{", [], {}, *(self.victory | fields for fields in invalid)]:
+            with self.subTest(payload=payload):
+                response = self.client.post(self.url, payload, content_type="application/json")
+                self.assertEqual(response.status_code, 400)
+                self.assertFalse(response.json()["success"])
+        self.assertFalse(Game.objects.exists())
+
+    def test_only_authenticated_captains_can_post(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+        self.client.force_login(User.objects.create_user("unregistered-captain"))
+        self.assertEqual(
+            self.client.post(self.url, self.victory, content_type="application/json").status_code,
+            400,
+        )
+        self.client.logout()
+        self.assertEqual(
+            self.client.post(self.url, self.victory, content_type="application/json").status_code,
+            302,
+        )
+        self.assertFalse(Game.objects.exists())
+
+    def test_csrf_header_required(self):
+        from django.middleware.csrf import get_token
+        from django.test import Client, RequestFactory
+
+        browser = Client(enforce_csrf_checks=True)
+        browser.force_login(self.player.user)
+        req = RequestFactory().get(reverse("game"))
+        token = get_token(req)
+        browser.cookies["csrftoken"] = req.META["CSRF_COOKIE"]
+        denied = browser.post(self.url, self.victory, content_type="application/json")
+        self.assertEqual(denied.status_code, 403)
+        self.assertFalse(Game.objects.exists())
+        accepted = browser.post(
+            self.url, self.victory, content_type="application/json", HTTP_X_CSRFTOKEN=token,
+        )
+        self.assertEqual(accepted.status_code, 200)
+        self.assertEqual(Game.objects.count(), 1)
+
+
+@override_settings(STATICFILES_STORAGE="django.contrib.staticfiles.storage.StaticFilesStorage")
+class NavigationTests(TestCase):
+    def test_guest_home_links_to_battle_and_public_collection(self):
+        home = self.client.get(reverse("home"))
+        self.assertContains(home, 'data-bio="', count=4)
+        for page in ("queens", "game", "login", "register"):
+            self.assertContains(home, f'href="{reverse(page)}"')
+        collection = self.client.get(reverse("queens"))
+        self.assertContains(collection, 'data-bio="', count=8)
+        self.assertContains(collection, 'class="legend">Legend')
+        for queen in PirateQueen.objects.order_by("name"):
+            self.assertContains(collection, f'data-bio="{queen.pk}"')
+            self.assertContains(collection, f'data-story="{queen.pk}"')
+            self.assertContains(collection, escape(queen.description))
+
+    def test_guest_battle_has_normal_limit_and_no_save_endpoint(self):
+        battle = self.client.get(reverse("game"))
+        self.assertContains(battle, 'data-mode="guest"')
+        self.assertContains(battle, 'data-level="normal"')
+        self.assertContains(battle, 'data-limit="40"')
+        self.assertNotContains(battle, reverse("save_game_result"))
+
+    def test_profile_creation_unlocks_member_battle(self):
+        self.client.force_login(User.objects.create_user("new-player"))
+        home = self.client.get(reverse("home"))
+        self.assertContains(home, f'href="{reverse("profile_create")}"')
+        queen = PirateQueen.objects.get(name="Mary Read")
+        profile = self.client.post(reverse("profile_create"), {
+            "pirate_name": "Tide", "preferred_difficulty": "hard",
+            "chosen_pirate_queen": queen.pk,
+        })
+        self.assertRedirects(profile, reverse("dashboard"))
+        battle = self.client.get(reverse("game"))
+        self.assertContains(battle, 'data-mode="member"')
+        self.assertContains(battle, f'data-queen="{queen.pk}"')
+        self.assertContains(battle, 'data-level="hard"')
+        self.assertContains(battle, 'data-limit="32"')
+        self.assertContains(battle, f'data-save="{reverse("save_game_result")}"')
+        self.assertContains(battle, 'name="csrfmiddlewaretoken"')
+
+    def test_logbook_links_to_profile_and_saved_history(self):
+        user = User.objects.create_user("returning-player")
+        self.client.force_login(user)
+        captain = UserProfile.objects.create(user=user, pirate_name="Tide")
+        Game.objects.create(player=captain, result="win", difficulty="easy",
+                            shots_fired=41, ships_sunk=5, duration_seconds=86)
+        logbook = self.client.get(reverse("dashboard"))
+        for page in ("profile_edit", "game_history", "game"):
+            self.assertContains(logbook, f'href="{reverse(page)}"')
+        history = self.client.get(reverse("game_history"))
+        for text in ("Victory", "Easy", "41 shots", "5/5 sunk", "86 s"):
+            self.assertContains(history, text)

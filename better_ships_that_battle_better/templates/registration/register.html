@@ -1,74 +1,9 @@
 {% extends 'base.html' %}
-{% block title %}Register - Better Ships that Battle Better{% endblock %}
+{% block title %}Create account · Pirate Queens{% endblock %}
 {% block content %}
-<div class="narrow">
-    <h2 class="text-center mb-30">📝 Join the Fleet</h2>
-    <form method="post">
-        {% csrf_token %}
-        <div class="form-group">
-            <label for="{{ form.username.id_for_label }}">Username:</label>
-            {{ form.username }}
-            {% if form.username.errors %}
-                <div class="text-danger mt-15">
-                    {% for error in form.username.errors %}
-                        <div>{{ error }}</div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-            {% if form.username.help_text %}
-                <div class="muted small mt-15">{{ form.username.help_text }}</div>
-            {% endif %}
-        </div>
-        <div class="form-group">
-            <label for="{{ form.email.id_for_label }}">Email:</label>
-            {{ form.email }}
-            {% if form.email.errors %}
-                <div class="text-danger mt-15">
-                    {% for error in form.email.errors %}
-                        <div>{{ error }}</div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        </div>
-        <div class="form-group">
-            <label for="{{ form.password1.id_for_label }}">Password:</label>
-            {{ form.password1 }}
-            {% if form.password1.errors %}
-                <div class="text-danger mt-15">
-                    {% for error in form.password1.errors %}
-                        <div>{{ error }}</div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-            {% if form.password1.help_text %}
-                <div class="muted small mt-15">{{ form.password1.help_text }}</div>
-            {% endif %}
-        </div>
-        <div class="form-group">
-            <label for="{{ form.password2.id_for_label }}">Confirm Password:</label>
-            {{ form.password2 }}
-            {% if form.password2.errors %}
-                <div class="text-danger mt-15">
-                    {% for error in form.password2.errors %}
-                        <div>{{ error }}</div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        </div>
-        {% if form.non_field_errors %}
-            <div class="text-danger mt-15">
-                {% for error in form.non_field_errors %}
-                    <div>{{ error }}</div>
-                {% endfor %}
-            </div>
-        {% endif %}
-        <div class="text-center mt-30">
-            <button type="submit" class="btn">⚓ Enlist in the Navy</button>
-        </div>
-    </form>
-    <div class="text-center mt-30 panel">
-        <p>Already have an account?</p>
-        <a href="{% url 'login' %}" class="btn">🔑 Login</a>
-    </div>
-</div>
+<section class="wrap page auth"><div class="panel">
+<div class="kicker">Captain’s quarters</div><h1>Create account</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn gold" type="submit">Create account</button></form>
+<p>Already registered? <a href="{% url 'login' %}">Sign in</a></p>
+</div></section>
 {% endblock %}

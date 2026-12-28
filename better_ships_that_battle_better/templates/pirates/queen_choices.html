@@ -1,24 +1,19 @@
-<fieldset class="queen-choices">
-    <legend>Choose your Pirate Queen avatar</legend>
-    <p>These stories include historical figures and a legend. The dates mark events or the setting of a story.</p>
-    {% with field=form.chosen_pirate_queen %}
-        {{ field.errors }}
-        <label class="queen-none">
-            <input type="radio" name="{{ field.html_name }}" value="" {% if not field.value %}checked{% endif %}>
-            No avatar
-        </label>
-        <div class="pirate-queen-grid">
-            {% for queen in pirate_queens %}
-                <div class="pirate-queen-option">
-                    <label class="queen-choice">
-                        <input type="radio" name="{{ field.html_name }}" value="{{ queen.pk }}"
-                               {% if queen.pk|stringformat:"s" == field.value|stringformat:"s" %}checked{% endif %}>
-                        {% include 'pirates/queen_avatar.html' %}
-                        <strong>{{ queen.name }}</strong>
-                    </label>
-                    {% include 'pirates/queen_biography.html' %}
-                </div>
-            {% endfor %}
+<fieldset>
+<legend>Choose your portrait</legend>
+{% with field=form.chosen_pirate_queen %}
+{{ field.errors }}
+<div class="choices">
+    {% for queen in pirate_queens %}
+        <div class="choice">
+            <label>
+                <input type="radio" name="{{ field.html_name }}" value="{{ queen.pk }}" {% if queen.pk|stringformat:"s" == field.value|stringformat:"s" %}checked{% endif %}>
+                {% include 'pirates/queen_avatar.html' %}
+                <strong>{{ queen.name|cut:" (Gráinne Mhaol)" }}</strong>
+            </label>
+            <button type="button" class="link" data-bio="{{ queen.id }}" aria-label="Read about {{ queen.name }}">Read story</button>
         </div>
-    {% endwith %}
+    {% endfor %}
+</div>
+<label class="none-choice"><input type="radio" name="{{ field.html_name }}" value="" {% if not field.value %}checked{% endif %}> No portrait</label>
+{% endwith %}
 </fieldset>

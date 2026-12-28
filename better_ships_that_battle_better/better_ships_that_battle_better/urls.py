@@ -19,6 +19,7 @@ from . import views
 urlpatterns = [
     path('', views.home, name='home'),
     path('game/', views.game, name='game'),
+    path('queens/', views.queens, name='queens'),
     path('terminal/', views.terminal_game, name='terminal'),
     # Authentication URLs
     path('register/', views.register_view, name='register'),

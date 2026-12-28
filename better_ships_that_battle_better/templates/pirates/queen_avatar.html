@@ -1,5 +1,3 @@
-{% if queen.image_url %}
-    <img class="queen-avatar" src="{{ queen.image_url }}" alt="">
-{% else %}
-    <span class="queen-avatar" aria-hidden="true">{{ queen.initials }}</span>
-{% endif %}
+{% if queen.image_url %}<img class="portrait" src="{{ queen.image_url }}" alt="">
+{% elif queen.sources %}<span aria-hidden="true" class="portrait art-{{ queen.name|slugify }}"></span>
+{% else %}<span class="portrait fallback" aria-hidden="true">{{ queen.initials }}</span>{% endif %}

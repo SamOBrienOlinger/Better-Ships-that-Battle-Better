@@ -1,0 +1,29 @@
+<dialog id="guide" aria-labelledby="guide-title">
+    <button class="round close" aria-label="Close" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <div class="kicker">Field guide</div><h2 id="guide-title">How to play</h2>
+    <p>Sink five ships on an 8 × 8 chart. Each ship lies in a straight line, across or down.</p>
+    <ol class="guide-list">
+        <li><b>Fire a shot</b>Choose an unmarked square. Each new target costs one shot.</li>
+        <li><b>Follow the hits</b>A red cross marks a hit. Try the squares beside it. A pale dot means open water.</li>
+        <li><b>Sink the fleet</b>Hit every square of a ship to sink it. The five ships cover 5, 4, 3, 3 and 2 squares.</li>
+    </ol>
+    <p class="note">Use the arrow keys to aim and Enter or Space to fire.</p>
+    <p class="note">Easy gives you 48 shots, Normal 40 and Hard 32.</p>
+    <a href="{% url 'game' %}" data-close class="btn gold"><svg class="icon"><use href="#swords"/></svg><span data-start>Start battle</span></a>
+</dialog>
+<dialog id="reader" aria-labelledby="bio-title">
+    <button class="round close" aria-label="Close" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <div id="reading"></div>
+    <div class="turn"><button class="round" data-step="-1" aria-label="Previous queen">Previous</button><span id="position"></span><button class="round" data-step="1" aria-label="Next queen">Next</button></div>
+</dialog>
+{% for queen in pirate_queens %}
+<template data-story="{{ queen.pk }}">
+    <div class="bio-art">{% include 'pirates/queen_avatar.html' %}</div>
+    <div class="bio-text">
+        <div class="kicker">{{ queen.region }}</div><h2 id="bio-title">{{ queen.name }}</h2>
+        {% include 'pirates/queen_biography.html' %}
+        {% if captain %}<button type="button" class="btn gold" data-choose="{{ queen.pk }}">Choose as captain</button>
+        {% elif not user.is_authenticated %}<a class="btn outline" href="{% url 'register' %}">Create a profile</a>{% endif %}
+    </div>
+</template>
+{% endfor %}

@@ -3,6 +3,9 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
 from .history_v1 import PROFILES
+
+SHOT_LIMITS = {"easy": 48, "normal": 40, "hard": 32}
+
 if TYPE_CHECKING:
     from django.db.models.manager import RelatedManager
     from django.db.models.query import QuerySet
@@ -50,9 +53,8 @@ class UserProfile(models.Model):
     preferred_difficulty = models.CharField(
         max_length=20,
         choices=[
-            ('easy', 'Easy (25 shots)'),
-            ('normal', 'Normal (20 shots)'),
-            ('hard', 'Hard (15 shots)'),
+            (level, f"{level.title()} ({shots} shots)")
+            for level, shots in SHOT_LIMITS.items()
         ],
         default='normal'
     )

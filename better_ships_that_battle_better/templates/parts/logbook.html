@@ -1,0 +1,34 @@
+<section class="wrap page">
+<div class="section-title"><h1>Captain’s logbook</h1><i></i><a href="{% url 'profile_edit' %}">Edit profile</a></div>
+<div class="log-layout">
+    <article class="panel captain">
+        <div class="avatar" data-active-art>{% if active_queen %}{% include 'pirates/queen_avatar.html' with queen=active_queen %}{% else %}<svg class="icon"><use href="#anchor"/></svg>{% endif %}</div>
+        <h2 data-captain>{{ captain.pirate_name }}</h2>
+        <p data-player-bio>{{ captain.bio }}</p>
+        <div id="selected-story">
+        {% if active_queen %}<h3>{{ active_queen.name }}</h3>{% include 'pirates/queen_biography.html' with queen=active_queen %}{% endif %}
+        </div>
+    </article>
+    <div class="ledger">
+        <div class="stats panel">
+            <div><strong data-stat="total">{{ stats.total_games }}</strong>Battles</div>
+            <div><strong data-stat="wins">{{ stats.wins }}</strong>Victories</div>
+            <div><strong data-stat="losses">{{ stats.losses }}</strong>Defeats</div>
+            <div><strong data-stat="rate">{{ stats.win_rate }}%</strong>Win rate</div>
+            {% if not full or preview %}<div class="extras">Ships sunk <b data-stat="sunk">{{ stats.total_ships_sunk }}</b> &nbsp;·&nbsp; Average shots <b data-stat="avg">{{ stats.avg_shots }}</b></div>{% endif %}
+        </div>
+        <div class="panel">
+            <h2>{% if full %}Battle history{% else %}Recent battles{% endif %}</h2>
+            <div id="rows">
+            {% for match in matches %}
+                <div class="record"><div><strong>{{ match.get_result_display }}</strong><small>{{ match.played_at|date:"j M Y, H:i" }}</small></div>
+                <div>{{ match.difficulty|capfirst }}<small>{{ match.shots_fired }} shots</small></div>
+                <div>{{ match.ships_sunk }}/5 sunk<small>{{ match.duration_seconds|default_if_none:"–" }} s</small></div></div>
+            {% empty %}<p>Your first completed battle will appear here.</p>{% endfor %}
+            </div>
+            <div class="actions"><a class="btn gold" href="{% url 'game' %}"><svg class="icon"><use href="#swords"/></svg><span data-start>Start battle</span></a>
+            {% if not full %}<a class="btn outline" href="{% url 'game_history' %}">All battles</a>{% endif %}</div>
+        </div>
+    </div>
+</div>
+</section>

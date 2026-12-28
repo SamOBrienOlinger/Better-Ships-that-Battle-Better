@@ -1,0 +1,26 @@
+<section class="wrap battle page">
+    <div class="section-title">
+        <h1>Sea battle</h1><i></i>
+        <button data-help class="tip"><svg class="icon"><use href="#book"/></svg>How to play</button>
+    </div>
+    <div class="combat" id="arena" data-save="{% if captain and not preview %}{% url 'save_game_result' %}{% endif %}">
+        {% if captain and not preview %}{% csrf_token %}{% endif %}
+        <section class="sea-panel">
+            <div class="readout"><span><strong id="shots">{{ shot_limit }}</strong> shots left</span><span><strong id="sunk">0 / 5</strong> sunk</span></div>
+            <div class="board" aria-label="Battle chart" role="group"></div>
+            <div class="key"><span><b class="hit"></b>Hit</span><span><b class="miss"></b>Miss</span><span><b class="down"></b>Sunk</span></div>
+        </section>
+        <aside class="orders">
+            <div class="command">
+                <label for="level">Difficulty</label>
+                <select id="level"><option value="easy">Easy · 48 shots</option><option value="normal">Normal · 40 shots</option><option value="hard">Hard · 32 shots</option></select>
+            </div>
+            <div class="message" role="status" aria-live="polite"><svg class="icon"><use href="#star"/></svg><span id="report">Pick a square to fire.</span></div>
+            <div class="fleet-panel"><h2>Enemy fleet</h2><ul id="fleet"></ul></div>
+            <button id="restart" class="btn outline"><svg class="icon"><use href="#reset"/></svg>New battle</button>
+            <small id="save-message" role="status"></small>
+        </aside>
+    </div>
+</section>
+<dialog id="confirm" aria-labelledby="reset-title"><h2 id="reset-title">Start a new battle?</h2><p>Your current battle will end without a result.</p><div class="actions"><button type="button" class="btn gold" id="begin">Start over</button><button type="button" class="btn outline" data-close>Keep playing</button></div></dialog>
+<dialog id="outcome" aria-labelledby="result"><div class="kicker">Battle report</div><h2 id="result"></h2><p id="summary"></p><div class="actions"><button id="again" class="btn gold">Play again</button><button class="btn outline" data-close>View chart</button></div></dialog>
