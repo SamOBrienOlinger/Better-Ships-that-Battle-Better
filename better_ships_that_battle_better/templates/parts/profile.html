@@ -1,0 +1,15 @@
+<section class="wrap page">
+<div class="page-title"><div class="kicker">Captain’s quarters</div><h1>{% if captain %}Edit{% else %}Create{% endif %} profile</h1></div>
+<form method="post" class="panel profile" id="profile-form">
+    {% if not preview %}{% csrf_token %}{% endif %}
+    {{ form.non_field_errors }}
+    <div class="split">
+        <div><label for="{{ form.pirate_name.id_for_label }}">Captain’s name</label>{{ form.pirate_name }}{{ form.pirate_name.errors }}</div>
+        <div><label for="{{ form.preferred_difficulty.id_for_label }}">Default difficulty</label>{{ form.preferred_difficulty }}{{ form.preferred_difficulty.errors }}</div>
+    </div>
+    {% include 'pirates/queen_choices.html' %}
+    <label for="{{ form.bio.id_for_label }}">Your story <span class="note">(optional)</span></label>
+    {{ form.bio }}{{ form.bio.errors }}
+    <div class="actions"><button type="submit" class="btn gold">Save profile</button><a class="btn outline" href="{% url 'home' %}">Cancel</a></div>
+</form>
+</section>

@@ -1,43 +1,46 @@
-<!DOCTYPE html>
+{% load static %}
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Better Ships that Battle Better{% endblock %}</title>
-    {% load static %}
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09131b">
+<title>{% block title %}Pirate Queens · Naval strategy{% endblock %}</title>
+<link rel="preload" href="{% static 'fonts/cinzel-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+<script defer src="{% static 'js/battle.js' %}"></script>
+<script defer src="{% static 'js/sea.js' %}"></script>
+<script defer src="{% static 'js/deck.js' %}"></script>
 </head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>⚓ Pirate Queens ⚓</h1>
-            <p>A Naval Combat Experience</p>
-        </div>
-        <div class="nav">
-            {% if user.is_authenticated %}
-                <a href="{% url 'game' %}">🎯 Battle</a>
-                <a href="{% url 'dashboard' %}">📊 Dashboard</a>
-                <a href="{% url 'profile_edit' %}">👤 Profile</a>
-                <a href="{% url 'game_history' %}">📜 History</a>
-                <a href="{% url 'logout' %}">🚪 Logout</a>
-            {% else %}
-                <a href="{% url 'login' %}">🔑 Login</a>
-                <a href="{% url 'register' %}">📝 Register</a>
-            {% endif %}
-        </div>
-        {% if messages %}
-            <div class="messages">
-                {% for message in messages %}
-                    <div class="message {{ message.tags }}">{{ message }}</div>
-                {% endfor %}
-            </div>
-        {% endif %}
-        <div class="content">
-            {% block content %}{% endblock %}
-        </div>
-        <div class="footer">
-            <p>⚔️ Sail the digital seas and command your fleet ⚔️</p>
-        </div>
+<body data-mode="{% if preview %}preview{% elif captain %}member{% else %}guest{% endif %}" data-player="{{ user.pk|default:'guest' }}" data-level="{{ difficulty }}" data-limit="{{ shot_limit }}" data-queen="{{ active_queen.pk|default:'' }}">
+{% include 'parts/icons.html' %}
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="wrap mast-inner">
+    <a class="brand" href="{% url 'home' %}"><svg aria-hidden="true"><use href="#crest"/></svg>Pirate Queens</a>
+    <nav aria-label="Main">
+        <a href="{% url 'home' %}" data-tab="home"><svg class="icon"><use href="#helm"/></svg>Home</a>
+        <a href="{% url 'game' %}" data-tab="battle"><svg class="icon"><use href="#swords"/></svg>Battle</a>
+        <a href="{% url 'queens' %}" data-tab="queens"><svg class="icon"><use href="#crown"/></svg>The Queens</a>
+        {% if captain %}<a href="{% url 'dashboard' %}" data-tab="logbook"><svg class="icon"><use href="#log"/></svg>Logbook</a>{% else %}<button data-help><svg class="icon"><use href="#book"/></svg>How to play</button>{% endif %}
+    </nav>
+    <div class="account">
+    {% if captain %}
+        <a class="identity" href="{% url 'profile_edit' %}" aria-label="Edit captain profile">
+            <span class="avatar" data-active-art>{% if active_queen %}{% include 'pirates/queen_avatar.html' with queen=active_queen %}{% else %}<svg class="icon"><use href="#anchor"/></svg>{% endif %}</span>
+            <span class="identity-label"><small>Captain</small><span data-captain>{{ captain.pirate_name }}</span></span>
+
+        </a>
+    {% elif user.is_authenticated %}<a class="btn quiet" href="{% url 'profile_create' %}">Create profile</a>
+    {% else %}<a class="btn quiet" href="{% url 'login' %}">Sign in</a>{% endif %}
     </div>
+</div></header>
+<main id="main" tabindex="-1">
+{% for message in messages %}<p role="status" class="notice">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+<footer class="wrap foot"><span>Pirate Queens</span><svg class="icon"><use href="#star"/></svg>
+{% if preview %}<span>Private preview · Saved in this browser</span>{% elif user.is_authenticated %}<a href="{% url 'logout' %}">Sign out</a>{% else %}<a href="{% url 'register' %}">Create account</a>{% endif %}
+</footer>
+{% include 'parts/dialogs.html' %}
 </body>
 </html>

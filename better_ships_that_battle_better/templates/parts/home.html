@@ -1,0 +1,21 @@
+<div class="hero">
+    <div class="scene" role="img" aria-label="A woman in a red coat aims a pistol across a candlelit tavern"></div>
+    <div class="chart" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+        <div class="kicker"><i></i> Naval strategy <i></i></div>
+        <h1>Pirate <span>Queens</span></h1>
+        <p>Find and sink five hidden ships before you run out of cannonballs.</p>
+        <div class="actions">
+            <a class="btn gold" href="{% url 'game' %}"><svg class="icon"><use href="#swords"/></svg><span data-start>Start battle</span></a>
+            <button type="button" class="btn outline" data-help><svg class="icon"><use href="#book"/></svg>How to play</button>
+        </div>
+    </div>
+</div>
+<section class="wrap showcase" aria-labelledby="gallery-title">
+    <div class="section-title">
+        <h2 id="gallery-title">Meet the queens</h2><i></i>
+        <a href="{% url 'queens' %}">View all <span>{{ pirate_queens|length }}</span></a>
+    </div>
+    <div class="strip">{% for queen in pirate_queens|slice:":4" %}{% include 'parts/card.html' %}{% endfor %}</div>
+    <p class="note">Illustrated interpretations of women from history and legend.</p>
+</section>

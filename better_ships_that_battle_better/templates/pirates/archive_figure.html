@@ -1,0 +1,12 @@
+{% load static %}
+<figure class="archive">
+    <button class="print" type="button" data-enlarge aria-label="Enlarge image for {{ queen.name }}">
+        <img src="{% static item.file %}" alt="{{ item.alt }}" loading="lazy">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg>
+    </button>
+    <figcaption>
+        <strong>{{ item.label }}</strong>
+        {{ item.caption }}
+        <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.source }}</a>
+    </figcaption>
+</figure>

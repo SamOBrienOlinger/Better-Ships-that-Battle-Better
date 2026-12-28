@@ -1,0 +1,5 @@
+<button type="button" data-bio="{{ queen.id }}" class="painting" aria-label="Read about {{ queen.name }}">
+    {% include 'pirates/queen_avatar.html' %}
+    <span class="caption"><small>{{ queen.region }}</small><strong>{{ queen.name|cut:" (Gráinne Mhaol)" }}</strong></span>
+    {% if queen.name == 'Jacquotte Delahaye' %}<span class="legend">Legend</span>{% endif %}
+</button>
