@@ -17,15 +17,12 @@ SECRET_KEY = os.environ.get(
     'SECRET_KEY',
     'django-insecure-b=)-++@83xa53^vpsg#t*6tobszcmkspv98@(=&=8xmdzd6_s6'
 )
-# SECURITY WARNING: don't run with debug turned on in production!
-# Check for a 'DEV' environment variable first, then 'DEBUG'.
-# Your local .env is likely setting DEBUG = True, which is why a production override is needed.
-DEV = os.environ.get('DEV', 'True').lower() == 'true'
-DEBUG = DEV
-# CRITICAL FIX 1: Set allowed hosts explicitly and securely
-# This ensures only your Heroku app and localhost can access the app.
+# Heroku sets DYNO for running processes. Never show debug pages there,
+# even if a development setting was left enabled in the app's config.
+DEBUG = 'DYNO' not in os.environ and os.environ.get('DEV', 'True').lower() == 'true'
+
 ALLOWED_HOSTS = [
-    # Heroku app domain from Config Vars
+    'better-ships-battle-better.herokuapp.com',
     'pirate-queens-sea-battles-a92eba2c9a74.herokuapp.com',
     'localhost',
     '127.0.0.1',

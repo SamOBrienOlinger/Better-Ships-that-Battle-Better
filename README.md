@@ -61,7 +61,7 @@ Settings are defined in [better_ships_that_battle_better/better_ships_that_battl
 
 | Variable | Purpose |
 | --- | --- |
-| `DEV` | Development-mode switch. Inspect whether the settings test its presence or its value. |
+| `DEV` | Defaults to `True` for local development. Set `DEV=False` in production. Heroku dynos always disable Django debug pages. |
 | `SECRET_KEY` | Django signing key. Use a locally generated value and keep it out of Git. |
 
 Use a disposable development database for migrations and tests. Keep service credentials and local configuration out of commits.
