@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09131b">
+<meta name="description" content="Choose one of eight pirate queens, hunt a hidden fleet and keep a separate logbook for each captain.">
+<title>Pirate Queens · Naval strategy</title>
+<link rel="preload" href="./assets/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/css/styles.css">
+<link rel="stylesheet" href="./assets/css/captains.css">
+<script defer src="./assets/js/battle.js"></script>
+<script defer src="./assets/js/sea.js"></script>
+<script defer src="./assets/js/saves.js"></script>
+<script defer src="./assets/js/backups.js"></script>
+<script defer src="./assets/js/deck.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="icons">
+<defs>
+<symbol id="crest" viewBox="0 0 64 64">
+ <g fill="currentColor">
+  <path d="M7 10Q7 24 26 41l-3 3Q1 24 7 10M57 10Q57 24 38 41l3 3q22-20 16-34"/>
+  <path d="M18 7l7 5 7-10 7 10 7-5-3 12q-11-3-22 0zM20 22Q32 17 44 22C50 26 48 36 42 37l-1 6-4 1v-5l-2 1v5h-2v-5h-2v5h-2v-5l-2-1v5l-4-1-1-6Q12 33 20 22Z"/>
+  <path d="M20 46 8 55l3 3 12-10M44 46l12 9-3 3-12-10M18 41q-6 7 3 12l2-2q-8-4-2-8M46 41q6 7-3 12l-2-2q8-4 2-8M32 50l3 5-3 6-3-6z"/>
+ </g>
+ <path fill="#101a22" d="M21 27Q18 36 28 33l2-4zM43 27q3 9-7 6l-2-4zM32 33l-3 5 3-1 3 1z"/>
+</symbol>
+<symbol id="swords" viewBox="0 0 24 24"><path d="m3 3 4 1 11 12-2 2L4 7zM14 20l6-6m-2 4 4 4M3 21l4-4m-3-3 6 6m-4-4 3-3m-1 5 3-3m2-6 4-5 4-1-1 4-5 5"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C8 3 5 3 2 4v15c3-1 6-1 10 1 4-2 7-2 10-1V4c-3-1-6-1-10 2v14"/></symbol>
+<symbol id="helm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v9m0 4v9M1 12h9m4 0h9M4 4l6 6m4 4 6 6M4 20l6-6m4-4 6-6"/></symbol>
+<symbol id="crown" viewBox="0 0 24 24"><path d="M4 16 2 6l6 5 4-8 4 8 6-5-2 10zM5 20h14"/></symbol>
+<symbol id="log" viewBox="0 0 24 24"><path d="M6 3h13v18H6a3 3 0 0 1 0-6h13M3 18V6a3 3 0 0 1 3-3m2 5h6M8 11h4"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="anchor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M12 8v14m-5-11h10M2 14q2 6 10 8 8-2 10-8M2 18v-4l4 1m16 3v-4l-4 1"/></symbol>
+<symbol id="ship" viewBox="0 0 24 24"><path d="M2 16q9 2 20-1l-4 6H6zM12 2v14m-2-3H4l6-9zm4-9q6 3 6 8l-6 1z"/></symbol>
+<!-- Five silhouettes for the fictional fleet, ordered by ship ID. -->
+<symbol id="vessel-0" viewBox="0 0 48 36">
+ <path d="M2 23h10l3 3h20l11-3-7 9-5 2H10l-5-4zM8 21h7L8 9zm8-1-2-9-5-3 3 2zM17 24q3-5 0-10h11q4 5 1 10-6-2-12 0m1-12q2-3 0-6h9l2 6zM31 23q2-4 0-8h8q3 4 1 7zM32 13V8h6l2 5zM22 5V1l-9 2zM36 7V3l-7 2z"/>
+ <path stroke="currentColor" d="M8 7v20M22 3v24M36 6v21m-1-1 13-6"/>
+ <path stroke="#102630" stroke-width="1.6" stroke-dasharray="2 2" d="M9 29h29"/>
+</symbol>
+<symbol id="vessel-1" viewBox="0 0 48 36">
+ <path d="M2 25q20 4 43-1l-8 9H9zM8 23 3 11l10 3v9zM15 24q3-4 0-10h12q4 5 1 10-6-2-13 0m1-12 1-6h8l2 6zM30 23q3-5 0-8h8l2 7zM31 13V9h6l2 4zM41 21 38 11l7 10zM21 5V1l-9 2z"/>
+ <path stroke="currentColor" d="M13 10v17M21 2v25M34 7v20m1 0 13-6"/>
+ <path stroke="#102630" stroke-width="1.5" stroke-dasharray="2 2" d="M9 30h28"/>
+</symbol>
+<symbol id="vessel-2" viewBox="0 0 48 36">
+ <path d="M3 25q17 4 41-1l-8 9H10zM2 22l8-10v11zm10 1q2-5 0-9h12q4 5 1 10-6-2-13-1m1-11 1-6h9l2 6zm14 11q2-4 0-8h10q4 3 1 7zM28 13V8h8l2 5zM19 5V1L9 3z"/>
+ <path stroke="currentColor" d="M19 3v25M32 7v20l15-6"/>
+</symbol>
+<symbol id="vessel-3" viewBox="0 0 48 36">
+ <path d="M2 26q21 4 43-1l-9 8H11zM5 24 2 7l16 5v12zm16 0V10l10 4v9zm13-1V11l10 10zM18 7V3L9 5z"/>
+ <path stroke="currentColor" d="M18 5v23M31 9v20l16-7"/>
+</symbol>
+<symbol id="vessel-4" viewBox="0 0 48 36">
+ <path d="M3 26q16 4 42-1l-9 8H12zM9 24 5 8l17 4v12zm17 0V8l14 14zM22 7V3L11 5z"/>
+ <path stroke="currentColor" d="M22 4v25l25-7"/>
+</symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+<symbol id="star" viewBox="0 0 40 40"><path fill="currentColor" stroke="none" d="m20 0 3 15 9-7-7 9 15 3-15 3 7 9-9-7-3 15-3-15-9 7 7-9-15-3 15-3-7-9 9 7z"/></symbol>
+<symbol id="chest" viewBox="0 0 24 24"><path d="M2 11V8a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v11H2zM2 10h8m4 0h8M6 4v15M18 4v15M10 9h4v5h-4z"/></symbol>
+<symbol id="export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="import" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+</defs>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="wrap mast-inner">
+    <a class="brand" href="#home"><svg aria-hidden="true"><use href="#crest"/></svg>Pirate Queens</a>
+    <nav aria-label="Main">
+        <a href="#home" data-tab="home"><svg class="icon"><use href="#helm"/></svg>Home</a>
+        <a href="#battle" data-tab="battle"><svg class="icon"><use href="#swords"/></svg>Battle</a>
+        <a href="#queens" data-tab="queens"><svg class="icon"><use href="#crown"/></svg>The Queens</a>
+        <a href="#logbook" data-tab="logbook"><svg class="icon"><use href="#log"/></svg>Logbook</a>
+    </nav>
+
+    <button class="vault" data-backups><svg class="icon" aria-hidden="true"><use href="#chest"/></svg> Game saves</button>
+</div></header>
+<div id="storage-warning" role="alert" hidden></div>
+<main id="main" tabindex="-1">
+<noscript>Enable JavaScript to play Pirate Queens and keep your progress.</noscript>
+<div data-view="home"><div class="hero">
+    <div class="scene" role="img" aria-label="A woman in a red coat aims a pistol across a candlelit tavern"></div>
+    <div class="chart" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+        <div class="kicker"><i></i> Naval strategy <i></i></div>
+        <h1>Pirate <span>Queens</span></h1>
+        <p id="objective">Choose a captain. Sink five hidden ships before you run out of cannonballs.</p>
+        <div class="actions">
+            <a class="btn gold" href="#queens" id="sail"><svg class="icon"><use href="#swords"/></svg><span data-start>Choose your queen</span></a>
+            <button type="button" class="btn outline" data-help><svg class="icon"><use href="#book"/></svg>How to play</button>
+        </div>
+    </div>
+</div>
+
+<section class="wrap showcase" aria-labelledby="gallery-title">
+    <div class="section-title">
+        <h2 id="gallery-title">Meet the queens</h2><i></i>
+        <a href="#queens">View all 8</a>
+    </div>
+    <div class="strip"></div>
+    <p class="note">These portraits are artistic interpretations. Open a biography to see historical images and sources.</p>
+</section>
+</div>
+<div data-view="battle" hidden><section class="wrap battle page">
+    <div class="section-title">
+        <h1 class="commanding"><span class="avatar" data-active-art></span><span><small>At the helm</small><span data-captain></span></span></h1><i></i>
+        <button data-help class="tip"><svg class="icon"><use href="#book"/></svg>How to play</button>
+    </div>
+    <div class="combat" id="arena">
+
+        <section class="sea-panel">
+            <div class="readout"><span><strong id="shots">40</strong> shots left</span><span><strong id="sunk">0 / 5</strong> sunk</span></div>
+            <div class="board" aria-label="Battle chart" role="group">
+                <div class="waters">
+                    <canvas width="1024" height="1024" aria-hidden="true"></canvas>
+                </div>
+            </div>
+            <div class="key"><span><b class="target"></b>Exposed</span><span><b class="hit"></b>Hit</span><span><b class="miss"></b>Miss</span><span><b class="down"></b>Sunk</span></div>
+        </section>
+        <aside class="orders">
+            <div class="command">
+                <label for="level">Difficulty</label>
+                <select id="level"><option value="easy">Easy · 48 shots</option><option value="normal">Normal · 40 shots</option><option value="hard">Hard · 32 shots</option></select>
+            </div>
+            <div class="message" role="status" aria-live="polite"><svg class="icon"><use href="#star"/></svg><span id="report">Pick a square to fire.</span></div>
+            <div class="fleet-panel"><h2>Enemy fleet</h2><ul id="fleet"></ul></div>
+            <button id="restart" class="btn outline"><svg class="icon"><use href="#reset"/></svg>New battle</button>
+            <div class="change"><a href="#queens">Switch queen</a><small id="save-message"></small></div>
+        </aside>
+    </div>
+</section>
+<dialog id="confirm" aria-labelledby="reset-title"><h2 id="reset-title">Start a new battle?</h2><p>This will replace the unfinished battle for <strong data-captain></strong>. Your logbook and other captains will stay as they are.</p><div class="actions"><button type="button" class="btn gold" id="begin">Start over</button><button type="button" class="btn outline" data-close>Keep playing</button></div></dialog>
+<dialog id="outcome" aria-labelledby="result"><div class="kicker">Battle report</div><h2 id="result"></h2><p id="summary"></p><div class="actions"><button id="again" class="btn gold">Play again</button><button class="btn outline" data-close>View chart</button><a class="link" href="#logbook">Logbook</a></div></dialog>
+</div>
+<div data-view="queens" hidden>
+    <section class="wrap page">
+        <div class="page-title"><div class="kicker">History &amp; legend</div><h1>Choose your queen</h1>
+            <p>Each captain keeps her own battle and logbook. Switch whenever you like.</p>
+        </div>
+        <div class="collection"></div>
+        <p class="note">These portraits are artistic interpretations. Each biography includes an archival image or a record of the period.</p>
+    </section>
+</div>
+
+<div data-view="logbook" hidden>
+<section class="wrap page">
+    <div class="section-title"><h1>Captain’s logbook</h1><i></i><button class="tip" data-backups>Backups</button></div>
+    <div id="empty-log" class="panel" hidden>
+        <h2>Choose your first captain</h2>
+        <p>Start a battle to keep a record of your victories, ships sunk and achievements.</p>
+        <div class="actions"><a class="btn gold" href="#queens">Choose your queen</a><button class="btn outline" data-backups>Import save</button></div>
+    </div>
+    <div class="log-layout">
+        <article class="panel captain">
+            <div class="avatar" data-active-art></div>
+            <h2 data-captain></h2>
+            <p id="voyage-state"></p>
+            <a class="btn gold" href="#battle" id="log-play">Start battle</a>
+            <div class="switcher">
+                <label for="log-queen">View logbook</label>
+                <select id="log-queen"></select>
+            </div>
+            <button type="button" class="tip" id="my-story"><svg class="icon" aria-hidden="true"><use href="#book"/></svg> Read biography</button>
+        </article>
+        <div class="ledger">
+<div class="stats panel">
+            <div><strong data-stat="total">0</strong>Battles</div>
+            <div><strong data-stat="wins">0</strong>Victories</div>
+            <div><strong data-stat="losses">0</strong>Defeats</div>
+            <div><strong data-stat="rate">0%</strong>Win rate</div>
+            <div class="extras">Ships sunk <b data-stat="sunk">0</b> &nbsp;·&nbsp; Average shots <b data-stat="avg">0</b></div>
+        </div>
+
+            <div class="panel">
+                <h2>Achievements</h2>
+                <div id="medals"></div>
+            </div>
+            <div class="panel">
+                <h2>Battle history</h2>
+                <div id="rows"></div>
+            </div>
+        </div>
+    </div>
+</section>
+</div>
+</main>
+<footer class="wrap foot"><span>Pirate Queens</span><svg class="icon" aria-hidden="true"><use href="#star"/></svg>
+<span id="save-status">Progress saves in this browser</span><button class="link" data-backups>Export or import</button>
+</footer>
+<dialog id="backups" aria-labelledby="save-title">
+    <button class="round close" aria-label="Close" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <div class="kicker">Captain’s chest</div>
+    <h2 id="save-title">Game saves</h2>
+    <p id="save-count"></p>
+    <p id="save-note">Each shot saves on this device. Export a copy before clearing your browser, changing devices or moving to a different site.</p>
+    <div class="actions">
+        <button class="btn gold" id="download"><svg class="icon" aria-hidden="true"><use href="#export"/></svg>Export save</button>
+        <button class="btn outline" id="upload"><svg class="icon" aria-hidden="true"><use href="#import"/></svg>Import save</button>
+        <input type="file" id="file" accept=".json,application/json" hidden aria-label="Select your save file">
+    </div>
+    <p id="save-feedback" role="status"></p>
+    <section id="replacement" hidden>
+        <h3>Replace all local progress?</h3>
+        <p id="file-summary"></p>
+        <p>This replaces every captain’s battle, difficulty and logbook. Export your current save first if you want to keep it.</p>
+        <div class="actions">
+            <button class="btn gold" id="replace">Replace all saves</button>
+            <button class="btn outline" id="cancel-import">Cancel</button>
+        </div>
+    </section>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+    <button class="round close" aria-label="Close" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <div class="kicker">Field guide</div><h2 id="guide-title">How to play</h2>
+    <p>Choose a queen, then sink five ships on an 8 × 8 chart. Each ship lies in a straight line, across or down. You can switch captains and return to the same chart later.</p>
+    <ol class="guide-list">
+        <li><b>Fire a shot</b>Choose a square. A splash and a pale dot mean you hit open water.</li>
+        <li><b>Reveal a ship</b>Your first hit reveals the entire ship. Flames mark your hits. Aim for the gold outlines along the hull.</li>
+        <li><b>Sink the fleet</b>Hit every section to send the ship under. Gold diamonds mark the wreck. Sink all five ships before you run out of shots.</li>
+    </ol>
+    <p class="note">Use the arrow keys to aim and Enter or Space to fire.</p>
+    <p class="note">Easy gives you 48 shots, Normal 40 and Hard 32.</p>
+    <a href="#battle" data-close class="btn gold"><svg class="icon"><use href="#swords"/></svg><span data-start>Choose your queen</span></a>
+</dialog>
+<dialog id="reader" aria-labelledby="bio-title">
+    <button class="round close" aria-label="Close" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <div id="reading"></div>
+    <div class="turn"><button class="round" data-step="-1" aria-label="Previous queen">Previous</button><span id="position"></span><button class="round" data-step="1" aria-label="Next queen">Next</button></div>
+</dialog>
+<dialog id="viewer" aria-label="Historical image">
+    <button class="round close" aria-label="Close image" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <figure class="full-print"></figure>
+</dialog>
+
+<template data-story="3">
+
+        <span hidden><span aria-hidden="true" class="portrait art-anne-bonny"></span>
+
+</span>
+
+<figure class="archive">
+    <button class="print" type="button" data-enlarge aria-label="Enlarge image for Anne Bonny">
+        <img src="./assets/images/archive/bonny.jpg" alt="Anne Bonny with a cutlass and a pistol, with ships behind her." loading="lazy">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg>
+    </button>
+    <figcaption>
+        <strong>Engraving · 1724</strong>
+        Benjamin Cole pictured Bonny alongside Mary Read four years after their trial. Her appearance in this print is the artist’s interpretation.
+        <a href="https://commons.wikimedia.org/wiki/File:Ann_Bonny,_Cole_1724.jpg" target="_blank" rel="noopener noreferrer">Cole’s print</a>
+    </figcaption>
+</figure>
+
+    <div class="bio-text">
+        <div class="kicker">Caribbean</div><h2 id="bio-title">Anne Bonny</h2>
+        <p class="period">Piracy conviction · 1720</p>
+<p class="story">Bonny sailed with John Rackham’s crew. Two witnesses said they saw her hand out gunpowder during an attack. On 28 November 1720 a court in Jamaica convicted her of piracy alongside Mary Read. What happened to Bonny afterwards remains uncertain.</p>
+<details class="sources">
+    <summary>Historical sources</summary>
+    <ul><li><a href="https://upload.wikimedia.org/wikipedia/commons/4/46/The_Tryals_Of_Captain_John_Rackham_and_Other_Pirates.pdf#page=18" target="_blank" rel="noopener noreferrer">Jamaica trial record (PDF)</a></li><li><a href="https://journals.gmu.edu/whc/article/id/1899/" target="_blank" rel="noopener noreferrer">World History Connected</a></li></ul>
+</details>
+
+        <button type="button" class="btn gold" data-choose="3">Play as captain</button>
+
+    </div>
+</template>
+
+<template data-story="1">
+
+        <span hidden><span aria-hidden="true" class="portrait art-grace-omalley-grainne-mhaol"></span>
+
+</span>
+
+<figure class="archive">
+    <button class="print" type="button" data-enlarge aria-label="Enlarge image for Grace O’Malley (Gráinne Mhaol)">
+        <img src="./assets/images/archive/omalley.jpg" alt="Grace O’Malley stands at left, facing Elizabeth I beside a fireplace." loading="lazy">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg>
+    </button>
+    <figcaption>
+        <strong>Later engraving · 1790s</strong>
+        Anthologia Hibernica illustrated the audience with Elizabeth I around two centuries after the women met.
+        <a href="https://commons.wikimedia.org/wiki/File:The_meeting_of_Grace_O%27Malley_and_Queen_Elizabeth_I.jpg" target="_blank" rel="noopener noreferrer">View the engraving</a>
+    </figcaption>
+</figure>
+
+    <div class="bio-text">
+        <div class="kicker">County Mayo, Ireland</div><h2 id="bio-title">Grace O’Malley (Gráinne Mhaol)</h2>
+        <p class="period">Sea captain · 16th century</p>
+<p class="story">From her base on Clare Island, Gráinne O’Malley led galleys on raids off Ireland’s west coast. After the governor of Connacht arrested her son and brother, she took her case to Elizabeth I at Greenwich in September 1593.</p>
+<details class="sources">
+    <summary>Historical sources</summary>
+    <ul><li><a href="https://www.dib.ie/biography/omalley-grainne-grace-granuaile-a6886" target="_blank" rel="noopener noreferrer">Dictionary of Irish Biography</a></li></ul>
+</details>
+
+        <button type="button" class="btn gold" data-choose="1">Play as captain</button>
+
+    </div>
+</template>
+
+<template data-story="8">
+
+        <span hidden><span aria-hidden="true" class="portrait art-jacquotte-delahaye"></span>
+
+</span>
+
+<figure class="archive">
+    <button class="print" type="button" data-enlarge aria-label="Enlarge image for Jacquotte Delahaye">
+        <img src="./assets/images/archive/tortuga.jpg" alt="François Blondel’s chart of Tortuga with a harbour plan and fortifications." loading="lazy">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg>
+    </button>
+    <figcaption>
+        <strong>Map of Tortuga · 1667</strong>
+        François Blondel mapped the island where later storytellers set Delahaye’s adventures. Her story survives as a legend.
+        <a href="https://commons.wikimedia.org/wiki/File:L%27Isle_de_La_Tortue_-_F._Blondel_-_btv1b53103354h.jpg" target="_blank" rel="noopener noreferrer">Bibliothèque nationale de France</a>
+    </figcaption>
+</figure>
+
+    <div class="bio-text">
+        <div class="kicker">Caribbean</div><h2 id="bio-title">Jacquotte Delahaye</h2>
+        <p class="period">Legend · 17th-century setting</p>
+<p class="story">No known record from the time confirms that Jacquotte Delahaye existed. In the legend, a red-haired pirate escapes her enemies by faking her death and sailing under a man’s name.</p>
+<details class="sources">
+    <summary>Historical sources</summary>
+    <ul><li><a href="https://benersonlittle.com/2017/01/01/of-buccaneer-christmas-dog-as-dinner-cigar-smoking-women/" target="_blank" rel="noopener noreferrer">Benerson Little on buccaneers</a></li><li><a href="https://www.bookbrowse.com/mag/btb/index.cfm/book_number/4837/the-ballad-of-jacquotte-delahaye" target="_blank" rel="noopener noreferrer">BookBrowse on the legend</a></li></ul>
+</details>
+
+        <button type="button" class="btn gold" data-choose="8">Play as captain</button>
+
+    </div>
+</template>
+
+<template data-story="5">
+
+        <span hidden><span aria-hidden="true" class="portrait art-jeanne-de-clisson"></span>
+
+</span>
+
+<figure class="archive">
+    <button class="print" type="button" data-enlarge aria-label="Enlarge image for Jeanne de Clisson">
+        <img src="./assets/images/archive/clisson.png" alt="Jeanne stands on a rock with a sword in one hand and her son at her side." loading="lazy">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg>
+    </button>
+    <figcaption>
+        <strong>Novel illustration · 1910</strong>
+        René Vincent imagined Jeanne and her son for Pierre Maël’s historical novel La Lionne de Clisson, over five centuries after her lifetime.
+        <a href="https://gallica.bnf.fr/ark:/12148/bpt6k9656307f/f6.item" target="_blank" rel="noopener noreferrer">Bibliothèque nationale de France</a>
+    </figcaption>
+</figure>
+
+    <div class="bio-text">
+        <div class="kicker">Brittany and the English Channel</div><h2 id="bio-title">Jeanne de Clisson</h2>
+        <p class="period">Noblewoman · 1340s</p>
+<p class="story">Jeanne de Belleville opposed the French crown after it executed her husband, Olivier de Clisson, in 1343. A 1347 truce lists her as an ally of England’s Edward III. Accounts of her raids at sea are sparse. The black ships with red sails belong to legend.</p>
+<details class="sources">
+    <summary>Historical sources</summary>
+    <ul><li><a href="https://archives.nantes.fr/files/live/sites/Archives/files/pdf/D%C3%A9couvrir/Dossiers%20documentaires/Rues_f%C3%A9minin/suite/jeanneCorsaire_bio_DCM.pdf#page=5" target="_blank" rel="noopener noreferrer">Archives de Nantes (PDF, French)</a></li></ul>
+</details>
+
+        <button type="button" class="btn gold" data-choose="5">Play as captain</button>
+
+    </div>
+</template>
+
+<template data-story="4">
+
+        <span hidden><span aria-hidden="true" class="portrait art-mary-read"></span>
+
+</span>
+
+<figure class="archive">
+    <button class="print" type="button" data-enlarge aria-label="Enlarge image for Mary Read">
+        <img src="./assets/images/archive/read.jpg" alt="Mary Read holding a boarding axe with a sailing ship in the background." loading="lazy">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg>
+    </button>
+    <figcaption>
+        <strong>Engraving · 1724</strong>
+        This detail from Benjamin Cole’s engraving appeared in A General History of the Pyrates three years after Read died.
+        <a href="https://commons.wikimedia.org/wiki/File:Mary_Read,_Cole_1724.jpg" target="_blank" rel="noopener noreferrer">Cole’s print</a>
+    </figcaption>
+</figure>
+
+    <div class="bio-text">
+        <div class="kicker">Caribbean</div><h2 id="bio-title">Mary Read</h2>
+        <p class="period">Piracy conviction · 1720</p>
+<p class="story">Dorothy Thomas testified that John Rackham’s crew stopped her canoe off Jamaica. She saw Read and Anne Bonny each holding a pistol and a machete. A Jamaican court convicted both women of piracy in 1720. Read died in prison in April 1721.</p>
+<details class="sources">
+    <summary>Historical sources</summary>
+    <ul><li><a href="https://upload.wikimedia.org/wikipedia/commons/4/46/The_Tryals_Of_Captain_John_Rackham_and_Other_Pirates.pdf#page=18" target="_blank" rel="noopener noreferrer">Jamaica trial record (PDF)</a></li><li><a href="https://journals.gmu.edu/whc/article/id/1899/" target="_blank" rel="noopener noreferrer">World History Connected</a></li></ul>
+</details>
+
+        <button type="button" class="btn gold" data-choose="4">Play as captain</button>
+
+    </div>
+</template>
+
+<template data-story="7">
+
+        <span hidden><span aria-hidden="true" class="portrait art-rachel-wall"></span>
+
+</span>
+
+<figure class="archive">
+    <button class="print" type="button" data-enlarge aria-label="Enlarge image for Rachel Wall">
+        <img src="./assets/images/archive/wall.jpg" alt="A printed statement attributed to Rachel Wall, with a small woodcut of the gallows above it." loading="lazy">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg>
+    </button>
+    <figcaption>
+        <strong>Boston broadside · 1789</strong>
+        A Boston printer published Wall’s final statement with a woodcut of the execution. No portrait of her could be verified.
+        <a href="https://pastispresent.org/2025/good-sources/in-her-own-words-the-life-and-death-of-rachel-wall-massachusetts-female-pirate/" target="_blank" rel="noopener noreferrer">American Antiquarian Society</a>
+    </figcaption>
+</figure>
+
+    <div class="bio-text">
+        <div class="kicker">Boston, Massachusetts</div><h2 id="bio-title">Rachel Wall</h2>
+        <p class="period">Piracy disputed · 1780s</p>
+<p class="story">Stories link Wall to piracy off New England. In her final statement she admitted stealing a silver watch from a ship moored in Boston while the crew slept. She denied the highway robbery for which she was hanged in 1789.</p>
+<details class="sources">
+    <summary>Historical sources</summary>
+    <ul><li><a href="https://pastispresent.org/2025/good-sources/in-her-own-words-the-life-and-death-of-rachel-wall-massachusetts-female-pirate/" target="_blank" rel="noopener noreferrer">American Antiquarian Society</a></li></ul>
+</details>
+
+        <button type="button" class="btn gold" data-choose="7">Play as captain</button>
+
+    </div>
+</template>
+
+<template data-story="6">
+
+        <span hidden><span aria-hidden="true" class="portrait art-sayyida-al-hurra"></span>
+
+</span>
+
+<figure class="archive">
+    <button class="print" type="button" data-enlarge aria-label="Enlarge image for Sayyida al Hurra">
+        <img src="./assets/images/archive/tetouan.jpg" alt="A walled city above a river with ships at its mouth." loading="lazy">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg>
+    </button>
+    <figcaption>
+        <strong>Tétouan · 16th-century fresco</strong>
+        No lifetime portrait could be verified. This fresco shows the blockade of Tétouan in 1565, decades after her rule ended.
+        <a href="https://www.iaph.es/export/sites/default/sites/proyectorimar/documentos/JLBarcelo_Memorias_Compartidas.pdf#page=3" target="_blank" rel="noopener noreferrer">Archivo General de Ceuta (PDF)</a>
+    </figcaption>
+</figure>
+
+    <div class="bio-text">
+        <div class="kicker">Tétouan, Morocco</div><h2 id="bio-title">Sayyida al Hurra</h2>
+        <p class="period">Governor · 16th century</p>
+<p class="story">As governor of Tétouan, Sayyida al-Hurra opened Moroccan ports to the Ottoman corsair Barbarossa. She backed raids on European ships and negotiated ransoms for captives. Her rivals ousted her in 1542.</p>
+<details class="sources">
+    <summary>Historical sources</summary>
+    <ul><li><a href="https://journals.ku.edu/africanaannual/article/download/19207/19514/65651" target="_blank" rel="noopener noreferrer">Africana Annual (PDF)</a></li><li><a href="https://www.mdpi.com/2077-1444/16/11/1362" target="_blank" rel="noopener noreferrer">Religions</a></li></ul>
+</details>
+
+        <button type="button" class="btn gold" data-choose="6">Play as captain</button>
+
+    </div>
+</template>
+
+<template data-story="2">
+
+        <span hidden><span aria-hidden="true" class="portrait art-zheng-yi-sao"></span>
+
+</span>
+
+<figure class="archive">
+    <button class="print" type="button" data-enlarge aria-label="Enlarge image for Zheng Yi Sao">
+        <img src="./assets/images/archive/zheng.jpg" alt="A figure dressed in red aboard a vessel, surrounded by sailors." loading="lazy">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg>
+    </button>
+    <figcaption>
+        <strong>Qing scroll · c. 1810</strong>
+        The Hong Kong Maritime Museum identifies Zheng Yi Sao in this detail from Pacifying the South China Sea. Her exact appearance remains uncertain.
+        <a href="https://www.hkmaritimemuseum.org/post/pacifying-the-south-china-sea" target="_blank" rel="noopener noreferrer">Hong Kong Maritime Museum</a>
+    </figcaption>
+</figure>
+
+    <div class="bio-text">
+        <div class="kicker">South China Sea</div><h2 id="bio-title">Zheng Yi Sao</h2>
+        <p class="period">Fleet leadership · 1807–1810</p>
+<p class="story">When her husband Zheng Yi died in 1807, Zheng Yi Sao won the backing of his captains and helped lead a powerful alliance of pirate fleets. In 1810 she negotiated terms with Qing officials and surrendered alongside Zhang Bao.</p>
+<details class="sources">
+    <summary>Historical sources</summary>
+    <ul><li><a href="https://daily.jstor.org/cheng-i-sao-female-pirate/" target="_blank" rel="noopener noreferrer">JSTOR Daily</a></li><li><a href="https://lbms03.cityu.edu.hk/event/bkcity_davies/stephen_davies_presentation.pdf#page=8" target="_blank" rel="noopener noreferrer">Stephen Davies’ timeline (PDF)</a></li></ul>
+</details>
+
+        <button type="button" class="btn gold" data-choose="2">Play as captain</button>
+
+    </div>
+</template>
+
+</body>
+</html>

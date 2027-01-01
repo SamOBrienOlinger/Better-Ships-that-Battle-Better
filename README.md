@@ -1,5 +1,7 @@
 # Better Ships That Battle Better
 
+**[Account-free Pirate Queens](ACCOUNT-FREE.md)** runs entirely in the browser. The [static edition](docs/index.html) has eight independent saves and a portable backup. The Heroku link and Django instructions below describe the older edition.
+
 **Live website:** https://pirate-queens-sea-battles-a92eba2c9a74.herokuapp.com/
 
 A pirate-themed Django naval-combat project with player accounts and game-history features.
